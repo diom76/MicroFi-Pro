@@ -1,0 +1,2191 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MicroFi Pro — Maquette</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f4f1ea;
+    --panel:#ffffff;
+    --panel-2:#f6f3ec;
+    --panel-3:#edE8dd;
+    --border:rgba(28,36,48,0.10);
+    --border-soft:rgba(28,36,48,0.06);
+    --text:#1c2430;
+    --text-dim:#5b6472;
+    --text-dimmer:#94989f;
+    --gold:#b4791f;
+    --gold-soft:rgba(180,121,31,0.12);
+    --green:#1f8f6f;
+    --green-soft:rgba(31,143,111,0.12);
+    --red:#c94a3a;
+    --red-soft:rgba(201,74,58,0.10);
+    --radius:14px;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Inter',sans-serif;
+    min-height:100vh;
+    background-image:
+      radial-gradient(circle at 15% 0%, rgba(180,121,31,0.05), transparent 40%),
+      radial-gradient(circle at 90% 90%, rgba(31,143,111,0.045), transparent 45%);
+  }
+  .mono{font-family:'IBM Plex Mono',monospace;}
+  .display{font-family:'Space Grotesk',sans-serif;}
+
+  /* ===== Shell layout ===== */
+  .app{
+    display:none;
+    grid-template-columns:236px 1fr;
+    min-height:100vh;
+  }
+  .app.visible{display:grid;}
+
+  /* ===== Login screen ===== */
+  .login-screen{
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:24px;
+    position:relative;
+  }
+  .login-screen::before{
+    content:'';
+    position:absolute; inset:0;
+    background-image:repeating-linear-gradient(135deg, rgba(215,168,78,.035) 0 2px, transparent 2px 26px);
+    pointer-events:none;
+  }
+  .login-card{
+    width:100%;
+    max-width:380px;
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:18px;
+    padding:32px 30px 28px;
+    position:relative;
+    z-index:1;
+  }
+  .login-brand{display:flex; align-items:center; gap:10px; margin-bottom:26px;}
+  .login-brand .brand-mark{width:38px;height:38px;font-size:16px;}
+  .login-brand b{font-family:'Space Grotesk',sans-serif; font-size:17px; font-weight:600; display:block;}
+  .login-brand span{font-size:11.5px; color:var(--text-dim);}
+  .login-title{font-family:'Space Grotesk',sans-serif; font-size:19px; font-weight:600; margin-bottom:4px;}
+  .login-sub{font-size:12.5px; color:var(--text-dim); margin-bottom:22px;}
+
+  .login-role-switch{
+    display:flex;
+    background:var(--panel-2);
+    border:1px solid var(--border);
+    border-radius:10px;
+    padding:3px;
+    gap:3px;
+    margin-bottom:20px;
+  }
+  .login-role-switch button{
+    flex:1;
+    padding:9px 4px;
+    background:transparent;
+    border:none;
+    color:var(--text-dim);
+    font-family:'Inter',sans-serif;
+    font-size:12px;
+    font-weight:600;
+    border-radius:8px;
+    cursor:pointer;
+  }
+  .login-role-switch button.active{background:var(--panel-3); color:var(--gold);}
+
+  .field{margin-bottom:14px;}
+  .field label{
+    display:block;
+    font-size:11.5px;
+    color:var(--text-dim);
+    margin-bottom:6px;
+    font-weight:500;
+  }
+  .field input{
+    width:100%;
+    background:var(--panel-2);
+    border:1px solid var(--border);
+    color:var(--text);
+    padding:11px 13px;
+    border-radius:10px;
+    font-size:13px;
+    font-family:'Inter',sans-serif;
+  }
+  .field input:focus{outline:none; border-color:var(--gold);}
+  .field input::placeholder{color:var(--text-dimmer);}
+
+  .login-meta{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin:4px 0 20px;
+    font-size:11.5px;
+  }
+  .login-meta a{color:var(--gold); text-decoration:none;}
+  .login-meta label{display:flex; align-items:center; gap:6px; color:var(--text-dim);}
+
+  .login-error{
+    display:none;
+    background:var(--red-soft);
+    color:var(--red);
+    border:1px solid rgba(226,96,79,.3);
+    padding:10px 13px;
+    border-radius:10px;
+    font-size:12px;
+    margin-bottom:16px;
+  }
+  .login-error.visible{display:block;}
+
+  .login-demo{
+    margin-top:20px;
+    padding-top:16px;
+    border-top:1px solid var(--border);
+    font-size:11px;
+    color:var(--text-dimmer);
+    text-align:center;
+    line-height:1.6;
+  }
+  .login-demo b{color:var(--text-dim); font-family:'IBM Plex Mono',monospace; font-weight:500;}
+
+  .login-switch-link{
+    text-align:center;
+    font-size:12.5px;
+    color:var(--text-dim);
+    margin-top:18px;
+  }
+  .login-switch-link a{color:var(--gold); text-decoration:none; font-weight:600;}
+
+  .field select{
+    width:100%;
+    background:var(--panel-2);
+    border:1px solid var(--border);
+    color:var(--text);
+    padding:11px 13px;
+    border-radius:10px;
+    font-size:13px;
+    font-family:'Inter',sans-serif;
+    appearance:none;
+    background-image:linear-gradient(45deg, transparent 50%, var(--text-dimmer) 50%), linear-gradient(135deg, var(--text-dimmer) 50%, transparent 50%);
+    background-position:calc(100% - 18px) center, calc(100% - 13px) center;
+    background-size:5px 5px, 5px 5px;
+    background-repeat:no-repeat;
+  }
+  .field select:focus{outline:none; border-color:var(--gold);}
+  .field select option{background:var(--panel-2); color:var(--text);}
+
+  .success-check{
+    width:52px; height:52px; border-radius:50%;
+    background:var(--green-soft);
+    color:var(--green);
+    display:flex; align-items:center; justify-content:center;
+    font-size:24px;
+    margin:0 auto;
+  }
+
+  /* ===== Modals ===== */
+  .modal-overlay{
+    position:fixed; inset:0;
+    background:rgba(5,9,15,.72);
+    display:none;
+    align-items:center;
+    justify-content:center;
+    z-index:60;
+    padding:20px;
+  }
+  .modal-overlay.visible{display:flex;}
+  .modal-box{
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:16px;
+    padding:26px 28px;
+    width:100%;
+    max-width:460px;
+    max-height:88vh;
+    overflow-y:auto;
+  }
+  .modal-box.wide{max-width:640px;}
+  .modal-head{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    margin-bottom:20px;
+  }
+  .modal-head h3{font-family:'Space Grotesk',sans-serif; font-size:17px; font-weight:600;}
+  .modal-head p{font-size:12px; color:var(--text-dim); margin-top:5px;}
+  .modal-close{
+    background:var(--panel-3);
+    border:1px solid var(--border);
+    color:var(--text-dim);
+    width:28px; height:28px;
+    border-radius:8px;
+    cursor:pointer;
+    font-size:14px;
+    flex-shrink:0;
+  }
+  .form-row-2{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+  .modal-actions{display:flex; gap:10px; margin-top:22px;}
+
+  .period-chips{display:flex; gap:8px; margin-bottom:18px;}
+  .period-chip{
+    padding:7px 15px;
+    border-radius:100px;
+    background:var(--panel-2);
+    border:1px solid var(--border);
+    font-size:12px;
+    color:var(--text-dim);
+    cursor:pointer;
+    font-weight:500;
+  }
+  .period-chip.active{background:var(--gold-soft); color:var(--gold); border-color:rgba(215,168,78,.3);}
+
+  .history-kpis{display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:18px;}
+  .history-kpi{
+    background:var(--panel-2);
+    border:1px solid var(--border);
+    border-radius:12px;
+    padding:12px 14px;
+  }
+  .history-kpi .l{font-size:10.5px; color:var(--text-dimmer); margin-bottom:6px;}
+  .history-kpi .v{font-family:'Space Grotesk',sans-serif; font-size:16px; font-weight:600;}
+
+  /* ===== OCR scan button ===== */
+  .ocr-btn{
+    width:100%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:9px;
+    background:var(--panel-2);
+    border:1px dashed rgba(215,168,78,.4);
+    color:var(--gold);
+    padding:13px;
+    border-radius:12px;
+    font-size:13px;
+    font-weight:600;
+    cursor:pointer;
+    font-family:'Inter',sans-serif;
+    margin-bottom:14px;
+    transition:all .15s ease;
+  }
+  .ocr-btn:hover{background:var(--gold-soft);}
+  .ocr-btn:disabled{opacity:.65; cursor:default;}
+  .ocr-btn .spin{
+    display:inline-block;
+    width:13px; height:13px;
+    border:2px solid rgba(215,168,78,.3);
+    border-top-color:var(--gold);
+    border-radius:50%;
+    animation:spin .7s linear infinite;
+  }
+  @keyframes spin{to{transform:rotate(360deg);}}
+  .ocr-note{
+    display:none;
+    background:var(--green-soft);
+    color:var(--green);
+    border:1px solid rgba(63,167,135,.3);
+    padding:9px 13px;
+    border-radius:10px;
+    font-size:11.5px;
+    margin-bottom:16px;
+  }
+  .ocr-note.visible{display:block;}
+
+  .inline-alert{
+    display:none;
+    padding:10px 13px;
+    border-radius:10px;
+    font-size:11.5px;
+    margin-top:14px;
+    line-height:1.5;
+  }
+  .inline-alert.visible{display:block;}
+  .inline-alert.success{background:var(--green-soft); color:var(--green); border:1px solid rgba(31,143,111,.3);}
+  .inline-alert.error{background:var(--red-soft); color:var(--red); border:1px solid rgba(201,74,58,.3);}
+
+  /* ===== WhatsApp chat simulation ===== */
+  .wa-screen{
+    background:#efeae2;
+    border-radius:24px;
+    overflow:hidden;
+    min-height:560px;
+    display:flex;
+    flex-direction:column;
+  }
+  .wa-header{
+    background:#ffffff;
+    padding:14px 16px;
+    display:flex;
+    align-items:center;
+    gap:11px;
+    border-bottom:1px solid rgba(0,0,0,.06);
+  }
+  .wa-header .avatar{
+    background:var(--gold-soft); color:var(--gold);
+    width:36px; height:36px; font-size:13px;
+  }
+  .wa-header b{font-size:13.5px; color:#111b21; display:block;}
+  .wa-header span{font-size:11px; color:#667781;}
+  .wa-body{
+    flex:1;
+    padding:16px 12px;
+    display:flex;
+    flex-direction:column;
+    gap:4px;
+    overflow-y:auto;
+    background-image:radial-gradient(circle at 20% 10%, rgba(0,0,0,.015), transparent 40%);
+  }
+  .wa-row{display:flex; margin-bottom:6px;}
+  .wa-row.in{justify-content:flex-start;}
+  .wa-row.out{justify-content:flex-end;}
+  .wa-bubble{
+    max-width:78%;
+    padding:8px 11px 7px;
+    border-radius:9px;
+    font-size:12.5px;
+    line-height:1.45;
+    white-space:pre-line;
+    box-shadow:0 1px 1px rgba(0,0,0,.06);
+  }
+  .wa-row.in .wa-bubble{background:#ffffff; color:#111b21; border-top-left-radius:2px;}
+  .wa-row.out .wa-bubble{background:#d9fdd3; color:#111b21; border-top-right-radius:2px;}
+  .wa-bubble .wa-time{
+    display:block;
+    text-align:right;
+    font-size:9.5px;
+    color:rgba(0,0,0,.45);
+    margin-top:4px;
+  }
+  .wa-typing{
+    display:inline-flex;
+    gap:3px;
+    padding:9px 12px;
+    background:#ffffff;
+    border-radius:9px;
+    border-top-left-radius:2px;
+    box-shadow:0 1px 1px rgba(0,0,0,.06);
+  }
+  .wa-typing span{
+    width:5px; height:5px; border-radius:50%;
+    background:#8696a0;
+    animation:wa-bounce 1.2s infinite;
+  }
+  .wa-typing span:nth-child(2){animation-delay:.15s;}
+  .wa-typing span:nth-child(3){animation-delay:.3s;}
+  @keyframes wa-bounce{0%,60%,100%{transform:translateY(0); opacity:.5;} 30%{transform:translateY(-3px); opacity:1;}}
+  .wa-quickreplies{
+    display:flex; gap:8px; padding:10px 12px 14px; flex-wrap:wrap;
+    border-top:1px solid rgba(0,0,0,.06);
+    background:#f7f4ee;
+  }
+  .wa-quickreply{
+    background:#ffffff;
+    color:#008069;
+    border:1px solid rgba(0,128,105,.3);
+    padding:8px 14px;
+    border-radius:100px;
+    font-size:12px;
+    font-weight:600;
+    cursor:pointer;
+  }
+  .wa-quickreply:hover{background:rgba(0,128,105,.08);}
+
+  /* ===== Period filter tabs ===== */
+  .period-tabs{
+    display:flex;
+    gap:6px;
+    background:var(--panel-2);
+    border:1px solid var(--border);
+    border-radius:10px;
+    padding:3px;
+  }
+  .period-tabs button{
+    padding:6px 13px;
+    background:transparent;
+    border:none;
+    color:var(--text-dim);
+    font-family:'Inter',sans-serif;
+    font-size:11.5px;
+    font-weight:600;
+    border-radius:7px;
+    cursor:pointer;
+  }
+  .period-tabs button.active{background:var(--panel-3); color:var(--gold);}
+
+  /* ===== Modal (historique agent) ===== */
+  .modal-overlay{
+    display:none;
+    position:fixed; inset:0;
+    background:rgba(6,10,17,.72);
+    align-items:center;
+    justify-content:center;
+    z-index:50;
+    padding:24px;
+  }
+  .modal-overlay.visible{display:flex;}
+  .modal-box{
+    width:100%; max-width:640px;
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    padding:24px 26px;
+    max-height:86vh;
+    overflow-y:auto;
+  }
+  .modal-head{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    margin-bottom:18px;
+  }
+  .modal-head h3{font-family:'Space Grotesk',sans-serif; font-size:17px; font-weight:600;}
+  .modal-head p{font-size:12.5px; color:var(--text-dim); margin-top:3px;}
+  .modal-close{
+    background:var(--panel-3);
+    border:1px solid var(--border);
+    color:var(--text-dim);
+    width:30px; height:30px;
+    border-radius:8px;
+    cursor:pointer;
+    font-size:14px;
+    flex-shrink:0;
+  }
+  .modal-close:hover{color:var(--text);}
+  .modal-kpis{display:flex; gap:12px; margin:16px 0;}
+  .modal-kpis .k{
+    flex:1;
+    background:var(--panel-2);
+    border:1px solid var(--border);
+    border-radius:10px;
+    padding:12px 14px;
+  }
+  .modal-kpis .k .v{font-family:'Space Grotesk',sans-serif; font-size:18px; font-weight:600;}
+  .modal-kpis .k .l{font-size:10.5px; color:var(--text-dimmer); margin-top:3px;}
+  /* ===== Sidebar ===== */
+  .sidebar{
+    background:var(--panel);
+    border-right:1px solid var(--border);
+    padding:26px 18px;
+    display:flex;
+    flex-direction:column;
+    gap:28px;
+  }
+  .brand{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:0 4px;
+  }
+  .brand-mark{
+    width:34px;height:34px;border-radius:9px;
+    background:linear-gradient(135deg,var(--gold),#a97a2c);
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:15px;color:#1a1204;
+    flex-shrink:0;
+  }
+  .brand-text{display:flex;flex-direction:column;line-height:1.15;}
+  .brand-text b{font-family:'Space Grotesk',sans-serif;font-size:15.5px;font-weight:600;}
+  .brand-text span{font-size:11px;color:var(--text-dim);}
+
+  .role-switch{
+    display:flex;
+    background:var(--panel-2);
+    border:1px solid var(--border);
+    border-radius:10px;
+    padding:3px;
+    gap:3px;
+  }
+  .role-switch button{
+    flex:1;
+    padding:7px 4px;
+    background:transparent;
+    border:none;
+    color:var(--text-dim);
+    font-family:'Inter',sans-serif;
+    font-size:11.5px;
+    font-weight:600;
+    border-radius:8px;
+    cursor:pointer;
+    transition:all .15s ease;
+  }
+  .role-switch button.active{
+    background:var(--panel-3);
+    color:var(--gold);
+  }
+
+  nav.nav{display:flex;flex-direction:column;gap:3px;}
+  .nav-label{
+    font-size:10.5px;
+    letter-spacing:.09em;
+    text-transform:uppercase;
+    color:var(--text-dimmer);
+    padding:8px 10px 6px;
+    font-weight:600;
+  }
+  .nav-item{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:9px 10px;
+    border-radius:9px;
+    color:var(--text-dim);
+    font-size:13.5px;
+    font-weight:500;
+    cursor:pointer;
+    border:1px solid transparent;
+    transition:all .15s ease;
+  }
+  .nav-item:hover{background:var(--border-soft); color:var(--text);}
+  .nav-item.active{
+    background:var(--panel-3);
+    border-color:var(--border);
+    color:var(--text);
+  }
+  .nav-item .dot{
+    width:6px;height:6px;border-radius:50%;
+    background:var(--text-dimmer);
+    flex-shrink:0;
+  }
+  .nav-item.active .dot{background:var(--gold);}
+
+  .sidebar-foot{
+    margin-top:auto;
+    border-top:1px solid var(--border);
+    padding-top:16px;
+    font-size:11.5px;
+    color:var(--text-dimmer);
+    line-height:1.5;
+  }
+
+  /* ===== Main ===== */
+  main{padding:26px 34px 60px; max-width:1240px;}
+  .topbar{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    margin-bottom:26px;
+  }
+  .topbar h1{
+    font-family:'Space Grotesk',sans-serif;
+    font-size:22px;
+    font-weight:600;
+    letter-spacing:-.01em;
+  }
+  .topbar p{color:var(--text-dim); font-size:13px; margin-top:4px;}
+  .today-pill{
+    background:var(--panel-2);
+    border:1px solid var(--border);
+    border-radius:100px;
+    padding:8px 16px;
+    font-size:12.5px;
+    color:var(--text-dim);
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+  .today-pill b{color:var(--text); font-weight:600;}
+
+  .screen{display:none; animation:fade .25s ease;}
+  .screen.active{display:block;}
+  @keyframes fade{from{opacity:0; transform:translateY(4px);} to{opacity:1; transform:translateY(0);}}
+
+  /* ===== KPI cards ===== */
+  .kpis{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:14px;
+    margin-bottom:22px;
+  }
+  .kpi{
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    padding:18px 18px 16px;
+    position:relative;
+    overflow:hidden;
+  }
+  .kpi::after{
+    content:'';
+    position:absolute; top:0; left:0; right:0; height:2px;
+    background:var(--kpi-color,var(--gold));
+    opacity:.7;
+  }
+  .kpi .label{font-size:11.5px; color:var(--text-dim); margin-bottom:10px; font-weight:500;}
+  .kpi .value{font-family:'Space Grotesk',sans-serif; font-size:25px; font-weight:600;}
+  .kpi .sub{font-size:11.5px; margin-top:6px; color:var(--text-dimmer);}
+  .kpi .sub.up{color:var(--green);}
+  .kpi .sub.warn{color:var(--red);}
+
+  /* ===== Panels / cards ===== */
+  .panel{
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    padding:20px 22px;
+    margin-bottom:18px;
+  }
+  .panel-head{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:16px;
+  }
+  .panel-head h3{font-family:'Space Grotesk',sans-serif; font-size:15px; font-weight:600;}
+  .panel-head .link{font-size:12px; color:var(--gold); cursor:pointer;}
+  .grid-2{display:grid; grid-template-columns:1.3fr 1fr; gap:18px;}
+
+  /* bars */
+  .bars{display:flex; align-items:flex-end; gap:12px; height:140px; padding-top:10px;}
+  .bar-col{flex:1; display:flex; flex-direction:column; align-items:center; gap:8px; height:100%; justify-content:flex-end;}
+  .bar{
+    width:100%;
+    border-radius:6px 6px 3px 3px;
+    background:linear-gradient(180deg,var(--gold),rgba(215,168,78,.35));
+  }
+  .bar-col span{font-size:10.5px; color:var(--text-dimmer);}
+
+  /* table */
+  table{width:100%; border-collapse:collapse;}
+  th{
+    text-align:left;
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:.05em;
+    color:var(--text-dimmer);
+    font-weight:600;
+    padding:0 10px 10px;
+    border-bottom:1px solid var(--border);
+  }
+  td{
+    padding:12px 10px;
+    font-size:13px;
+    border-bottom:1px solid var(--border-soft);
+    color:var(--text);
+  }
+  tr:last-child td{border-bottom:none;}
+  .badge{
+    display:inline-flex;
+    align-items:center;
+    gap:5px;
+    padding:4px 9px;
+    border-radius:100px;
+    font-size:11px;
+    font-weight:600;
+  }
+  .badge.ok{background:var(--green-soft); color:var(--green);}
+  .badge.warn{background:var(--red-soft); color:var(--red);}
+  .badge.pending{background:var(--gold-soft); color:var(--gold);}
+  .badge .dot{width:5px;height:5px;border-radius:50%; background:currentColor;}
+
+  .row-btn{
+    font-size:12px;
+    color:var(--text-dim);
+    background:var(--panel-3);
+    border:1px solid var(--border);
+    padding:6px 12px;
+    border-radius:8px;
+    cursor:pointer;
+    transition:.15s;
+  }
+  .row-btn:hover{color:var(--gold); border-color:var(--gold);}
+
+  /* zone chips */
+  .chips{display:flex; gap:8px; margin-bottom:18px; flex-wrap:wrap;}
+  .chip{
+    padding:8px 15px;
+    border-radius:100px;
+    background:var(--panel);
+    border:1px solid var(--border);
+    font-size:12.5px;
+    color:var(--text-dim);
+    cursor:pointer;
+    font-weight:500;
+  }
+  .chip.active{background:var(--gold-soft); color:var(--gold); border-color:rgba(215,168,78,.3);}
+
+  /* agent cards */
+  .agent-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:14px;}
+  .agent-card{
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    padding:18px;
+  }
+  .agent-head{display:flex; align-items:center; gap:12px; margin-bottom:14px;}
+  .avatar{
+    width:42px;height:42px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:14px;
+    background:var(--panel-3); color:var(--gold); flex-shrink:0;
+    border:1px solid var(--border);
+  }
+  .agent-head b{font-size:14px; display:block;}
+  .agent-head span{font-size:11.5px; color:var(--text-dim);}
+  .status-live{display:flex; align-items:center; gap:6px; font-size:11px; color:var(--green); margin-bottom:12px;}
+  .status-live .pulse{width:7px;height:7px;border-radius:50%; background:var(--green); box-shadow:0 0 0 0 rgba(63,167,135,.5); animation:pulse 1.8s infinite;}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(63,167,135,.45);}70%{box-shadow:0 0 0 7px rgba(63,167,135,0);}100%{box-shadow:0 0 0 0 rgba(63,167,135,0);}}
+  .agent-stats{display:flex; gap:14px; padding-top:12px; border-top:1px solid var(--border-soft);}
+  .agent-stats div{flex:1;}
+  .agent-stats .n{font-family:'Space Grotesk',sans-serif; font-size:16px; font-weight:600;}
+  .agent-stats .l{font-size:10.5px; color:var(--text-dimmer);}
+
+  /* ===== Phone frame — agent field view ===== */
+  .phone-wrap{display:flex; gap:26px; align-items:flex-start;}
+  .phone{
+    width:300px; flex-shrink:0;
+    background:#070c14;
+    border:6px solid #1a2536;
+    border-radius:34px;
+    padding:10px;
+    box-shadow:0 30px 60px -20px rgba(0,0,0,.6);
+  }
+  .phone-screen{
+    background:var(--bg);
+    border-radius:24px;
+    overflow:hidden;
+    min-height:560px;
+    display:flex;
+    flex-direction:column;
+  }
+  .phone-top{
+    padding:16px 16px 12px;
+    border-bottom:1px solid var(--border);
+  }
+  .phone-top .greet{font-size:11px; color:var(--text-dim);}
+  .phone-top b{font-family:'Space Grotesk',sans-serif; font-size:16px;}
+  .phone-search{
+    margin:12px 14px;
+    background:var(--panel-2);
+    border:1px solid var(--border);
+    border-radius:10px;
+    padding:9px 12px;
+    font-size:12px;
+    color:var(--text-dimmer);
+  }
+  .phone-list{padding:0 10px; overflow-y:auto; flex:1;}
+  .client-row{
+    display:flex; align-items:center; gap:10px;
+    padding:10px 8px;
+    border-radius:10px;
+    cursor:pointer;
+    border:1px solid transparent;
+  }
+  .client-row:hover, .client-row.selected{background:var(--panel-2); border-color:var(--border);}
+  .client-row .init{
+    width:32px;height:32px;border-radius:50%;
+    background:var(--panel-3); color:var(--gold);
+    display:flex;align-items:center;justify-content:center;
+    font-size:12px;font-weight:600; flex-shrink:0;
+    font-family:'Space Grotesk',sans-serif;
+  }
+  .client-row .info{flex:1; min-width:0;}
+  .client-row .info b{font-size:12.5px; display:block;}
+  .client-row .info span{font-size:10.5px; color:var(--text-dimmer);}
+  .client-row .st{width:8px;height:8px;border-radius:50%; flex-shrink:0;}
+  .st.ok{background:var(--green);}
+  .st.warn{background:var(--red);}
+  .st.idle{background:var(--text-dimmer);}
+
+  /* Digital client card */
+  .card-panel{flex:1;}
+  .id-card{
+    background:linear-gradient(135deg,#1b2740,#101a2b);
+    border:1px solid var(--border);
+    border-radius:18px;
+    padding:24px;
+    position:relative;
+    overflow:hidden;
+    margin-bottom:18px;
+    color:#eee7d8;
+  }
+  .id-card::before{
+    content:'';
+    position:absolute; inset:0;
+    background-image:repeating-linear-gradient(135deg, rgba(215,168,78,.05) 0 2px, transparent 2px 22px);
+    pointer-events:none;
+  }
+  .id-card-top{display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:22px; position:relative;}
+  .id-card-top .tag{font-size:10.5px; letter-spacing:.08em; text-transform:uppercase; color:#7c8798;}
+  .id-card-top .code{font-family:'IBM Plex Mono',monospace; font-size:12.5px; color:#e2b567; margin-top:4px;}
+  .id-card-body{display:flex; align-items:center; gap:20px; position:relative;}
+  .ring{
+    width:84px;height:84px; border-radius:50%; flex-shrink:0;
+    background:conic-gradient(#3fa787 0turn var(--pct,0.86turn), rgba(255,255,255,.1) var(--pct,0.86turn) 1turn);
+    display:flex; align-items:center; justify-content:center;
+  }
+  .ring-inner{
+    width:64px;height:64px; border-radius:50%;
+    background:#101a2b;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+  }
+  .ring-inner b{font-family:'Space Grotesk',sans-serif; font-size:16px; color:#eee7d8;}
+  .ring-inner span{font-size:8.5px; color:#7c8798;}
+  .id-card-name{font-family:'Space Grotesk',sans-serif; font-size:19px; font-weight:600; color:#eee7d8;}
+  .id-card-meta{font-size:12px; color:#9aa4b3; margin-top:3px;}
+  .id-card-meta b{color:#eee7d8; font-weight:600;}
+  .id-card-foot{
+    display:flex; gap:22px; margin-top:20px; padding-top:16px;
+    border-top:1px solid rgba(255,255,255,.08); position:relative;
+  }
+  .id-card-foot div span{display:block; font-size:10.5px; color:#7c8798; margin-bottom:3px;}
+  .id-card-foot div b{font-family:'IBM Plex Mono',monospace; font-size:14px; color:#eee7d8;}
+
+  .history{display:flex; flex-direction:column; gap:0;}
+  .h-row{
+    display:flex; align-items:center; gap:12px;
+    padding:11px 0;
+    border-bottom:1px solid var(--border-soft);
+  }
+  .h-row:last-child{border-bottom:none;}
+  .h-check{
+    width:22px;height:22px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    font-size:11px; flex-shrink:0;
+  }
+  .h-check.ok{background:var(--green-soft); color:var(--green);}
+  .h-check.miss{background:var(--red-soft); color:var(--red);}
+  .h-row .d{font-size:12.5px; flex:1;}
+  .h-row .d span{display:block; font-size:10.5px; color:var(--text-dimmer);}
+  .h-row .amt{font-family:'IBM Plex Mono',monospace; font-size:12.5px;}
+
+  .versement-cta{
+    display:flex; gap:10px; margin-top:18px;
+  }
+  .btn-gold{
+    flex:1;
+    background:var(--gold);
+    color:#1a1204;
+    border:none;
+    padding:12px;
+    border-radius:10px;
+    font-weight:600;
+    font-size:13px;
+    cursor:pointer;
+    font-family:'Inter',sans-serif;
+  }
+  .btn-ghost{
+    padding:12px 16px;
+    background:transparent;
+    border:1px solid var(--border);
+    color:var(--text-dim);
+    border-radius:10px;
+    font-size:13px;
+    cursor:pointer;
+  }
+
+  .signature-note{
+    font-size:11.5px; color:var(--text-dimmer); text-align:center; margin-top:8px;
+  }
+
+  @media (max-width:980px){
+    .app{grid-template-columns:1fr;}
+    .sidebar{flex-direction:row; overflow-x:auto; padding:14px;}
+    .kpis, .agent-grid{grid-template-columns:repeat(2,1fr);}
+    .grid-2{grid-template-columns:1fr;}
+    .phone-wrap{flex-direction:column; align-items:center;}
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== ÉCRAN DE CONNEXION ===== -->
+<div class="login-screen" id="login-screen">
+  <div class="login-card">
+    <div class="login-brand">
+      <div class="brand-mark">MF</div>
+      <div>
+        <b>MicroFi Pro</b>
+        <span>Gestion des cotisations</span>
+      </div>
+    </div>
+
+    <div class="login-title">Connexion à la plateforme</div>
+    <div class="login-sub">Un seul formulaire — votre espace est déterminé automatiquement selon votre compte</div>
+
+    <div class="login-error" id="login-error">Identifiant ou mot de passe incorrect.</div>
+
+    <div class="field">
+      <label>Identifiant (email ou téléphone)</label>
+      <input type="text" id="input-identifiant" placeholder="ex : admin@ephd-daoukro.ci ou 07 XX XX XX XX">
+    </div>
+    <div class="field">
+      <label>Mot de passe</label>
+      <input type="password" id="input-password" placeholder="••••••••">
+    </div>
+
+    <div class="login-meta">
+      <label><input type="checkbox" checked style="accent-color:var(--gold)"> Rester connecté</label>
+      <a href="#">Mot de passe oublié ?</a>
+    </div>
+
+    <button class="btn-gold" style="width:100%;" onclick="login()">Se connecter</button>
+
+    <div class="login-demo">
+      Accès démonstration — le rôle est détecté automatiquement, comme le fera Django en production<br>
+      <b>Administrateur</b> : tout identifiant avec @ (ex : admin@ephd-daoukro.ci)<br>
+      <b>Agent</b> : 0700000001 &nbsp;·&nbsp; <b>Client</b> : tout autre numéro
+    </div>
+
+    <div class="login-switch-link">
+      Nouveau dans la structure ? <a href="#" onclick="showRegister(); return false;">Créer un compte</a>
+    </div>
+  </div>
+</div>
+
+<!-- ===== ÉCRAN D'INSCRIPTION ===== -->
+<div class="login-screen" id="register-screen" style="display:none;">
+  <div class="login-card">
+    <div class="login-brand">
+      <div class="brand-mark">MF</div>
+      <div>
+        <b>MicroFi Pro</b>
+        <span>Gestion des cotisations</span>
+      </div>
+    </div>
+
+    <div id="register-form-wrap">
+      <div class="login-title">Créer un compte</div>
+      <div class="login-sub">Pour un nouvel administrateur ou agent rejoignant la structure</div>
+
+      <div class="login-role-switch">
+        <button class="active" id="rr-admin" onclick="setRegisterRole('admin')">Administrateur</button>
+        <button id="rr-agent" onclick="setRegisterRole('agent')">Agent de terrain</button>
+      </div>
+
+      <div class="login-error" id="register-error">Merci de renseigner tous les champs obligatoires.</div>
+
+      <div class="field">
+        <label>Nom complet</label>
+        <input type="text" id="reg-nom" placeholder="ex : Kouassi Aya">
+      </div>
+      <div class="field">
+        <label>Téléphone</label>
+        <input type="text" id="reg-tel" placeholder="ex : 07 XX XX XX XX">
+      </div>
+
+      <div id="reg-fields-admin">
+        <div class="field">
+          <label>Email professionnel</label>
+          <input type="text" id="reg-email" placeholder="ex : nom@ephd-daoukro.ci">
+        </div>
+        <div class="field">
+          <label>Structure / établissement</label>
+          <input type="text" id="reg-structure" placeholder="ex : EPHD Daoukro">
+        </div>
+      </div>
+
+      <div id="reg-fields-agent" style="display:none;">
+        <div class="field">
+          <label>Zone assignée</label>
+          <select id="reg-zone">
+            <option value="">Sélectionner une zone</option>
+            <option>Daoukro Centre</option>
+            <option>Zone Marché</option>
+            <option>Zone Gare</option>
+            <option>Zone Résidentielle</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Mot de passe</label>
+        <input type="password" id="reg-pwd" placeholder="••••••••">
+      </div>
+      <div class="field">
+        <label>Confirmer le mot de passe</label>
+        <input type="password" id="reg-pwd2" placeholder="••••••••">
+      </div>
+
+      <button class="btn-gold" style="width:100%;" onclick="registerAccount()">Créer mon compte</button>
+
+      <div class="login-switch-link">
+        Déjà un compte ? <a href="#" onclick="showLogin(); return false;">Se connecter</a>
+      </div>
+    </div>
+
+    <div id="register-success" style="display:none; text-align:center; padding:10px 0 4px;">
+      <div class="success-check">✓</div>
+      <div class="login-title" style="margin-top:14px;">Compte créé</div>
+      <div class="login-sub" style="margin-bottom:22px;" id="register-success-text">
+        Votre compte agent a été enregistré. Il doit être validé par un administrateur avant votre première connexion.
+      </div>
+      <button class="btn-gold" style="width:100%;" onclick="showLogin()">Retour à la connexion</button>
+    </div>
+  </div>
+</div>
+
+<div class="app" id="app">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">MF</div>
+      <div class="brand-text">
+        <b>MicroFi Pro</b>
+        <span>Gestion des cotisations</span>
+      </div>
+    </div>
+
+    <div class="role-switch" id="role-switch-wrap">
+      <button class="active" id="btn-role-admin" onclick="setRole('admin')">Administration</button>
+      <button id="btn-role-agent" onclick="setRole('agent')">Vue agent</button>
+    </div>
+
+    <nav class="nav" id="nav-admin">
+      <div class="nav-label">Pilotage</div>
+      <div class="nav-item active" onclick="showScreen('dashboard', this)"><span class="dot"></span>Tableau de bord</div>
+      <div class="nav-item" onclick="showScreen('clients', this)"><span class="dot"></span>Clients par zone</div>
+      <div class="nav-item" onclick="showScreen('agents', this)"><span class="dot"></span>Agents de terrain</div>
+      <div class="nav-item" onclick="showScreen('reconciliation', this)"><span class="dot"></span>Réconciliation</div>
+
+      <div class="nav-label">Automatisations IA</div>
+      <div class="nav-item" onclick="showScreen('whatsapp', this)"><span class="dot"></span>Assistant WhatsApp</div>
+    </nav>
+
+    <nav class="nav" id="nav-agent" style="display:none;">
+      <div class="nav-label">Terrain</div>
+      <div class="nav-item active"><span class="dot"></span>Ma tournée du jour</div>
+    </nav>
+
+    <nav class="nav" id="nav-client" style="display:none;">
+      <div class="nav-label">Espace clientèle</div>
+      <div class="nav-item active"><span class="dot"></span>Mon compte</div>
+    </nav>
+
+    <div class="sidebar-foot">
+      Connecté en tant que <span id="foot-role" style="color:var(--text-dim)">Administrateur</span><br>
+      <a href="#" onclick="logout(); return false;" style="color:var(--gold); text-decoration:none;">Se déconnecter</a>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main>
+
+    <!-- ===== ADMIN: DASHBOARD ===== -->
+    <section class="screen active" id="screen-dashboard">
+      <div class="topbar">
+        <div>
+          <h1>Tableau de bord</h1>
+          <p>Vue d'ensemble de la structure — toutes zones confondues</p>
+        </div>
+        <div class="today-pill">Aujourd'hui &nbsp;<b>21 juillet 2026</b></div>
+      </div>
+
+      <div class="kpis">
+        <div class="kpi" style="--kpi-color:var(--gold)">
+          <div class="label">Clients actifs</div>
+          <div class="value mono">1 284</div>
+          <div class="sub up">+18 cette semaine</div>
+        </div>
+        <div class="kpi" style="--kpi-color:var(--green)">
+          <div class="label">Collecté aujourd'hui</div>
+          <div class="value mono">742 500 F</div>
+          <div class="sub up">92 % de l'objectif du jour</div>
+        </div>
+        <div class="kpi" style="--kpi-color:var(--red)">
+          <div class="label">Écarts en attente</div>
+          <div class="value mono">3</div>
+          <div class="sub warn">à valider avant 18h</div>
+        </div>
+        <div class="kpi" style="--kpi-color:var(--gold)">
+          <div class="label">Régularité moyenne</div>
+          <div class="value mono">86 %</div>
+          <div class="sub">sur les 30 derniers jours</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="panel">
+          <div class="panel-head">
+            <h3>Collecte des 7 derniers jours</h3>
+            <span class="link">Voir le détail</span>
+          </div>
+          <div class="bars">
+            <div class="bar-col"><div class="bar" style="height:58%"></div><span>Lun</span></div>
+            <div class="bar-col"><div class="bar" style="height:71%"></div><span>Mar</span></div>
+            <div class="bar-col"><div class="bar" style="height:64%"></div><span>Mer</span></div>
+            <div class="bar-col"><div class="bar" style="height:80%"></div><span>Jeu</span></div>
+            <div class="bar-col"><div class="bar" style="height:69%"></div><span>Ven</span></div>
+            <div class="bar-col"><div class="bar" style="height:45%"></div><span>Sam</span></div>
+            <div class="bar-col"><div class="bar" style="height:92%"></div><span>Auj.</span></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h3>Alertes de réconciliation</h3>
+          </div>
+          <table>
+            <tbody>
+              <tr><td>Kouassi A.</td><td><span class="badge warn"><span class="dot"></span>−4 500 F</span></td></tr>
+              <tr><td>Yao B.</td><td><span class="badge warn"><span class="dot"></span>−1 200 F</span></td></tr>
+              <tr><td>Aya T.</td><td><span class="badge pending"><span class="dot"></span>en attente</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h3>Derniers versements enregistrés</h3>
+          <span class="link">Tout voir</span>
+        </div>
+        <table>
+          <thead><tr><th>Client</th><th>Agent</th><th>Zone</th><th>Montant</th><th>Heure</th><th>Statut</th></tr></thead>
+          <tbody>
+            <tr><td>N'Guessan Koffi</td><td>Kouassi A.</td><td>Zone Marché</td><td class="mono">500 F</td><td class="mono">10:12</td><td><span class="badge ok"><span class="dot"></span>Validé</span></td></tr>
+            <tr><td>Adjoua Kouamé</td><td>Aya T.</td><td>Daoukro Centre</td><td class="mono">1 000 F</td><td class="mono">10:05</td><td><span class="badge ok"><span class="dot"></span>Validé</span></td></tr>
+            <tr><td>Bamba Souleymane</td><td>Yao B.</td><td>Zone Gare</td><td class="mono">500 F</td><td class="mono">09:47</td><td><span class="badge pending"><span class="dot"></span>En attente bureau</span></td></tr>
+            <tr><td>Fatou Diarra</td><td>Kouassi A.</td><td>Zone Marché</td><td class="mono">750 F</td><td class="mono">09:30</td><td><span class="badge ok"><span class="dot"></span>Validé</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h3>Retraits effectués aujourd'hui</h3>
+        </div>
+        <table>
+          <thead><tr><th>Client</th><th>Agent</th><th>Zone</th><th>Montant</th><th>Heure</th></tr></thead>
+          <tbody id="retraits-admin-list">
+            <tr><td colspan="5" style="color:var(--text-dimmer); text-align:center; padding:20px 0;">Aucun retrait enregistré pour le moment</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ===== ADMIN: CLIENTS PAR ZONE ===== -->
+    <section class="screen" id="screen-clients">
+      <div class="topbar">
+        <div>
+          <h1>Clients par zone</h1>
+          <p>Consultez et filtrez l'ensemble des clients suivis par la structure</p>
+        </div>
+        <button class="btn-gold" style="width:auto; padding:11px 20px;" onclick="openModal('modal-client')">+ Nouveau client</button>
+      </div>
+
+      <div class="chips">
+        <div class="chip active">Toutes les zones (1 284)</div>
+        <div class="chip">Daoukro Centre (412)</div>
+        <div class="chip">Zone Marché (365)</div>
+        <div class="chip">Zone Gare (301)</div>
+        <div class="chip">Zone Résidentielle (206)</div>
+      </div>
+
+      <div class="panel">
+        <table>
+          <thead><tr><th>Code</th><th>Client</th><th>Zone</th><th>Agent assigné</th><th>Mise / jour</th><th>Solde</th><th>Statut</th><th></th><th></th></tr></thead>
+          <tbody id="clients-table-body">
+            <tr><td class="mono">CL-0231</td><td>N'Guessan Koffi</td><td>Zone Marché</td><td>Kouassi A.</td><td class="mono">500 F</td><td class="mono">18 500 F</td><td><span class="badge ok"><span class="dot"></span>À jour</span></td><td><button class="row-btn" onclick="viewClientCard('N\'Guessan Koffi','CL-0231','Zone Marché','500 F','86%')">Voir la carte</button></td><td><button class="row-btn" onclick="viewClientCard('N\'Guessan Koffi','CL-0231','Zone Marché','500 F','86%')">Historique</button></td></tr>
+            <tr><td class="mono">CL-0198</td><td>Adjoua Kouamé</td><td>Daoukro Centre</td><td>Aya T.</td><td class="mono">1 000 F</td><td class="mono">27 000 F</td><td><span class="badge ok"><span class="dot"></span>À jour</span></td><td><button class="row-btn" onclick="viewClientCard('Adjoua Kouamé','CL-0198','Daoukro Centre','1 000 F','91%')">Voir la carte</button></td><td><button class="row-btn" onclick="viewClientCard('Adjoua Kouamé','CL-0198','Daoukro Centre','1 000 F','91%')">Historique</button></td></tr>
+            <tr><td class="mono">CL-0304</td><td>Bamba Souleymane</td><td>Zone Gare</td><td>Yao B.</td><td class="mono">500 F</td><td class="mono">6 000 F</td><td><span class="badge warn"><span class="dot"></span>3 jours de retard</span></td><td><button class="row-btn" onclick="viewClientCard('Bamba Souleymane','CL-0304','Zone Gare','500 F','58%')">Voir la carte</button></td><td><button class="row-btn" onclick="viewClientCard('Bamba Souleymane','CL-0304','Zone Gare','500 F','58%')">Historique</button></td></tr>
+            <tr><td class="mono">CL-0087</td><td>Fatou Diarra</td><td>Zone Marché</td><td>Kouassi A.</td><td class="mono">750 F</td><td class="mono">33 750 F</td><td><span class="badge ok"><span class="dot"></span>À jour</span></td><td><button class="row-btn" onclick="viewClientCard('Fatou Diarra','CL-0087','Zone Marché','750 F','94%')">Voir la carte</button></td><td><button class="row-btn" onclick="viewClientCard('Fatou Diarra','CL-0087','Zone Marché','750 F','94%')">Historique</button></td></tr>
+            <tr><td class="mono">CL-0155</td><td>Traoré Aminata</td><td>Zone Résidentielle</td><td>Aya T.</td><td class="mono">500 F</td><td class="mono">9 500 F</td><td><span class="badge warn"><span class="dot"></span>1 jour de retard</span></td><td><button class="row-btn" onclick="viewClientCard('Traoré Aminata','CL-0155','Zone Résidentielle','500 F','76%')">Voir la carte</button></td><td><button class="row-btn" onclick="viewClientCard('Traoré Aminata','CL-0155','Zone Résidentielle','500 F','76%')">Historique</button></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ===== ADMIN: AGENTS ===== -->
+    <section class="screen" id="screen-agents">
+      <div class="topbar">
+        <div>
+          <h1>Agents de terrain</h1>
+          <p>Suivi en temps réel de l'activité des agents sur le terrain</p>
+        </div>
+      </div>
+
+      <div class="agent-grid">
+        <div class="agent-card">
+          <div class="agent-head">
+            <div class="avatar">KA</div>
+            <div><b>Kouassi Aya</b><span>Zone Marché</span></div>
+          </div>
+          <div class="status-live"><span class="pulse"></span>Sur le terrain — depuis 07:40</div>
+          <div class="agent-stats">
+            <div><div class="n mono">86</div><div class="l">clients</div></div>
+            <div><div class="n mono">61</div><div class="l">visités</div></div>
+            <div><div class="n mono">30,5k</div><div class="l">F collectés</div></div>
+          </div>
+          <button class="row-btn" style="width:100%; margin-top:14px;" onclick="openAgentHistory('Kouassi Aya','Zone Marché')">Voir l'historique</button>
+        </div>
+        <div class="agent-card">
+          <div class="agent-head">
+            <div class="avatar">YB</div>
+            <div><b>Yao Brou</b><span>Zone Gare</span></div>
+          </div>
+          <div class="status-live"><span class="pulse"></span>Sur le terrain — depuis 08:10</div>
+          <div class="agent-stats">
+            <div><div class="n mono">74</div><div class="l">clients</div></div>
+            <div><div class="n mono">42</div><div class="l">visités</div></div>
+            <div><div class="n mono">18,2k</div><div class="l">F collectés</div></div>
+          </div>
+          <button class="row-btn" style="width:100%; margin-top:14px;" onclick="openAgentHistory('Yao Brou','Zone Gare')">Voir l'historique</button>
+        </div>
+        <div class="agent-card">
+          <div class="agent-head">
+            <div class="avatar">AT</div>
+            <div><b>Aya Tanoh</b><span>Daoukro Centre</span></div>
+          </div>
+          <div class="status-live" style="color:var(--text-dimmer)"><span class="pulse" style="background:var(--text-dimmer); animation:none;"></span>Retour prévu au bureau — 12:00</div>
+          <div class="agent-stats">
+            <div><div class="n mono">92</div><div class="l">clients</div></div>
+            <div><div class="n mono">88</div><div class="l">visités</div></div>
+            <div><div class="n mono">44,0k</div><div class="l">F collectés</div></div>
+          </div>
+          <button class="row-btn" style="width:100%; margin-top:14px;" onclick="openAgentHistory('Aya Tanoh','Daoukro Centre')">Voir l'historique</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== MODAL : HISTORIQUE AGENT ===== -->
+    <div class="modal-overlay" id="agent-history-modal" onclick="if(event.target===this) closeAgentHistory()">
+      <div class="modal-box">
+        <div class="modal-head">
+          <div>
+            <h3 id="ah-name">Kouassi Aya</h3>
+            <p id="ah-zone">Zone Marché</p>
+          </div>
+          <button class="modal-close" onclick="closeAgentHistory()">✕</button>
+        </div>
+
+        <div class="period-tabs" style="width:fit-content; margin-bottom:16px;">
+          <button class="active" onclick="setAgentPeriod('semaine', this)">Semaine</button>
+          <button onclick="setAgentPeriod('mois', this)">Mois</button>
+          <button onclick="setAgentPeriod('annee', this)">Année</button>
+        </div>
+
+        <div class="modal-kpis">
+          <div class="k"><div class="v mono" id="ah-collecte">207 500 F</div><div class="l">collecté</div></div>
+          <div class="k"><div class="v mono" id="ah-clients">61</div><div class="l">clients visités</div></div>
+          <div class="k"><div class="v mono" id="ah-ecarts">2</div><div class="l">écarts détectés</div></div>
+        </div>
+
+        <div class="bars" id="ah-bars" style="height:110px;">
+          <div class="bar-col"><div class="bar" style="height:58%"></div><span>Lun</span></div>
+          <div class="bar-col"><div class="bar" style="height:71%"></div><span>Mar</span></div>
+          <div class="bar-col"><div class="bar" style="height:64%"></div><span>Mer</span></div>
+          <div class="bar-col"><div class="bar" style="height:80%"></div><span>Jeu</span></div>
+          <div class="bar-col"><div class="bar" style="height:69%"></div><span>Ven</span></div>
+          <div class="bar-col"><div class="bar" style="height:45%"></div><span>Sam</span></div>
+          <div class="bar-col"><div class="bar" style="height:92%"></div><span>Dim</span></div>
+        </div>
+
+        <table style="margin-top:18px;">
+          <thead><tr><th>Date</th><th>Déclaré</th><th>Remis au bureau</th><th>Statut</th></tr></thead>
+          <tbody id="ah-table">
+            <tr><td>20 juil.</td><td class="mono">34 500 F</td><td class="mono">30 000 F</td><td><span class="badge warn"><span class="dot"></span>Écart</span></td></tr>
+            <tr><td>19 juil.</td><td class="mono">29 000 F</td><td class="mono">29 000 F</td><td><span class="badge ok"><span class="dot"></span>Conforme</span></td></tr>
+            <tr><td>18 juil.</td><td class="mono">31 200 F</td><td class="mono">31 200 F</td><td><span class="badge ok"><span class="dot"></span>Conforme</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ===== ADMIN: RECONCILIATION ===== -->
+    <section class="screen" id="screen-reconciliation">
+      <div class="topbar">
+        <div>
+          <h1>Réconciliation</h1>
+          <p>Comparaison entre les montants déclarés sur le terrain et les montants remis au bureau</p>
+        </div>
+      </div>
+      <div class="panel">
+        <table>
+          <thead><tr><th>Agent</th><th>Déclaré (terrain)</th><th>Remis au bureau</th><th>Écart</th><th>Statut</th></tr></thead>
+          <tbody>
+            <tr><td>Kouassi Aya</td><td class="mono">34 500 F</td><td class="mono">30 000 F</td><td class="mono" style="color:var(--red)">−4 500 F</td><td><span class="badge warn"><span class="dot"></span>À justifier</span></td></tr>
+            <tr><td>Yao Brou</td><td class="mono">19 400 F</td><td class="mono">18 200 F</td><td class="mono" style="color:var(--red)">−1 200 F</td><td><span class="badge warn"><span class="dot"></span>À justifier</span></td></tr>
+            <tr><td>Aya Tanoh</td><td class="mono">44 000 F</td><td class="mono">44 000 F</td><td class="mono" style="color:var(--green)">0 F</td><td><span class="badge ok"><span class="dot"></span>Conforme</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="signature-note">Tout écart déclenche automatiquement une alerte visible depuis le tableau de bord de l'administrateur.</p>
+    </section>
+
+    <!-- ===== ADMIN: ASSISTANT WHATSAPP (IA) ===== -->
+    <section class="screen" id="screen-whatsapp">
+      <div class="topbar">
+        <div>
+          <h1>Assistant WhatsApp</h1>
+          <p>Le client consulte son solde et son historique directement par message, sans passer par l'agent</p>
+        </div>
+      </div>
+
+      <div class="phone-wrap">
+        <div class="phone">
+          <div class="wa-screen">
+            <div class="wa-header">
+              <div class="avatar" style="border-radius:50%; display:flex; align-items:center; justify-content:center; font-family:'Space Grotesk',sans-serif; font-weight:600;">MF</div>
+              <div>
+                <b>MicroFi Pro</b>
+                <span id="wa-status">en ligne</span>
+              </div>
+            </div>
+            <div class="wa-body" id="wa-body">
+              <div class="wa-row in"><div class="wa-bubble">Bonjour 👋 Je suis l'assistant MicroFi Pro. Tapez "solde", "historique" ou "aide" à tout moment.<span class="wa-time">08:14</span></div></div>
+              <div class="wa-row out"><div class="wa-bubble">Solde<span class="wa-time">08:15</span></div></div>
+              <div class="wa-row in"><div class="wa-bubble">Bonjour Adjoua Kouamé 👋
+Votre solde actuel est de <b>27 000 F CFA</b>.
+Dernier versement : aujourd'hui, 1 000 F.<span class="wa-time">08:15</span></div></div>
+              <div class="wa-row out"><div class="wa-bubble">Historique<span class="wa-time">08:16</span></div></div>
+              <div class="wa-row in"><div class="wa-bubble">Vos 5 derniers versements :
+20/07 — 1 000 F ✅
+19/07 — 1 000 F ✅
+18/07 — absent ❌
+17/07 — 1 000 F ✅
+16/07 — 1 000 F ✅<span class="wa-time">08:16</span></div></div>
+            </div>
+            <div class="wa-quickreplies" id="wa-quickreplies">
+              <div class="wa-quickreply" onclick="waSend('solde')">Solde</div>
+              <div class="wa-quickreply" onclick="waSend('historique')">Historique</div>
+              <div class="wa-quickreply" onclick="waSend('aide')">Aide</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card-panel">
+          <div class="panel">
+            <div class="panel-head"><h3>Comment ça fonctionne</h3></div>
+            <div class="history">
+              <div class="h-row"><div class="h-check ok">1</div><div class="d">Le client envoie un message sur le numéro WhatsApp de la structure <span>Aucune application à installer</span></div></div>
+              <div class="h-row"><div class="h-check ok">2</div><div class="d">Le système reconnaît le client par son numéro de téléphone <span>Recherche automatique dans la base</span></div></div>
+              <div class="h-row"><div class="h-check ok">3</div><div class="d">Une réponse est générée à partir des vraies données du client <span>Solde, historique, régularité</span></div></div>
+              <div class="h-row"><div class="h-check ok">4</div><div class="d">Une notification est aussi envoyée après chaque versement validé <span>"Votre versement de 500 F a bien été reçu"</span></div></div>
+            </div>
+          </div>
+          <p class="signature-note">Essaie les boutons rapides sous la conversation pour voir l'assistant répondre en direct.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== AGENT: VUE TERRAIN ===== -->
+    <section class="screen" id="screen-agentview">
+      <div class="topbar">
+        <div>
+          <h1>Vue agent — sur le terrain</h1>
+          <p>Ce que voit l'agent sur son téléphone pendant sa tournée</p>
+        </div>
+        <div style="display:flex; gap:10px;">
+          <button class="btn-ghost" onclick="openMyHistory()">Mon historique</button>
+          <button class="btn-gold" style="width:auto; padding:11px 20px;" onclick="openClientFormAgent()">+ Nouveau client</button>
+        </div>
+      </div>
+
+      <div class="phone-wrap">
+        <div class="phone">
+          <div class="phone-screen">
+            <div class="phone-top">
+              <div class="greet">Bonjour</div>
+              <b>Kouassi Aya</b>
+              <div class="greet">Zone Marché — 21 clients restants</div>
+            </div>
+            <div class="phone-search">🔍 Rechercher un client...</div>
+            <div class="phone-list" id="client-list">
+              <div class="client-row selected" onclick="selectClient(this,'N\'Guessan Koffi','CL-0231','Zone Marché','500 F','86%')">
+                <div class="init">NK</div>
+                <div class="info"><b>N'Guessan Koffi</b><span>CL-0231 · 500 F / jour</span></div>
+                <div class="st ok"></div>
+              </div>
+              <div class="client-row" onclick="selectClient(this,'Fatou Diarra','CL-0087','Zone Marché','750 F','94%')">
+                <div class="init">FD</div>
+                <div class="info"><b>Fatou Diarra</b><span>CL-0087 · 750 F / jour</span></div>
+                <div class="st ok"></div>
+              </div>
+              <div class="client-row" onclick="selectClient(this,'Bamba Souleymane','CL-0304','Zone Marché','500 F','58%')">
+                <div class="init">BS</div>
+                <div class="info"><b>Bamba Souleymane</b><span>CL-0304 · 500 F / jour</span></div>
+                <div class="st warn"></div>
+              </div>
+              <div class="client-row" onclick="selectClient(this,'Traoré Aminata','CL-0155','Zone Marché','500 F','76%')">
+                <div class="init">TA</div>
+                <div class="info"><b>Traoré Aminata</b><span>CL-0155 · 500 F / jour</span></div>
+                <div class="st warn"></div>
+              </div>
+              <div class="client-row" onclick="selectClient(this,'Ouattara Salif','CL-0410','Zone Marché','500 F','69%')">
+                <div class="init">OS</div>
+                <div class="info"><b>Ouattara Salif</b><span>CL-0410 · 500 F / jour</span></div>
+                <div class="st idle"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card-panel">
+          <div class="id-card">
+            <div class="id-card-top">
+              <div>
+                <div class="tag">Carte numérique client</div>
+                <div class="code" id="card-code">CL-0231</div>
+              </div>
+              <div class="tag">MicroFi Pro</div>
+            </div>
+            <div class="id-card-body">
+              <div class="ring" style="--pct:0.86turn">
+                <div class="ring-inner"><b id="card-pct">86%</b><span>régularité</span></div>
+              </div>
+              <div>
+                <div class="id-card-name" id="card-name">N'Guessan Koffi</div>
+                <div class="id-card-meta"><b id="card-zone">Zone Marché</b> — client depuis mars 2025</div>
+              </div>
+            </div>
+            <div class="id-card-foot">
+              <div><span>Mise journalière</span><b id="card-mise">500 F</b></div>
+              <div><span>Solde actuel</span><b id="card-solde">18 500 F</b></div>
+              <div><span>Dernier versement</span><b id="card-last">Aujourd'hui</b></div>
+            </div>
+          </div>
+
+          <div class="panel" style="margin-bottom:14px;">
+            <div class="panel-head">
+              <h3>Historique du client</h3>
+              <div class="period-tabs" id="agentcard-period-tabs">
+                <button class="active" onclick="setClientPeriod('semaine', this)">Semaine</button>
+                <button onclick="setClientPeriod('mois', this)">Mois</button>
+                <button onclick="setClientPeriod('annee', this)">Année</button>
+              </div>
+            </div>
+            <div class="history" id="client-history">
+              <div class="h-row"><div class="h-check ok">✓</div><div class="d">20 juillet <span>Versement enregistré</span></div><div class="amt">500 F</div></div>
+              <div class="h-row"><div class="h-check ok">✓</div><div class="d">19 juillet <span>Versement enregistré</span></div><div class="amt">500 F</div></div>
+              <div class="h-row"><div class="h-check miss">✕</div><div class="d">18 juillet <span>Client absent</span></div><div class="amt">—</div></div>
+              <div class="h-row"><div class="h-check ok">✓</div><div class="d">17 juillet <span>Versement enregistré</span></div><div class="amt">500 F</div></div>
+            </div>
+          </div>
+
+          <div class="panel" style="margin-bottom:14px;">
+            <div class="panel-head"><h3>Saisir le versement du jour</h3></div>
+            <div class="field" style="margin-bottom:12px;">
+              <label>Montant reçu (F CFA)</label>
+              <input type="text" id="versement-montant" value="500">
+            </div>
+            <div class="versement-cta">
+              <button class="btn-gold" onclick="enregistrerVersement()">Enregistrer le versement</button>
+              <button class="btn-ghost" onclick="showScreen('reconciliation')">Voir la réconciliation</button>
+            </div>
+            <div class="inline-alert" id="versement-confirm"></div>
+          </div>
+
+          <div class="panel" style="margin-bottom:0;">
+            <div class="panel-head"><h3>Retraits de mes clients aujourd'hui</h3></div>
+            <div class="history" id="retraits-agent-list">
+              <div style="color:var(--text-dimmer); text-align:center; padding:16px 0; font-size:12.5px;">Aucun retrait enregistré pour le moment</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== CLIENT : ESPACE CLIENTÈLE ===== -->
+    <section class="screen" id="screen-clientspace">
+      <div class="topbar">
+        <div>
+          <h1>Mon espace</h1>
+          <p>Bienvenue, <span id="cs-name">Adjoua Kouamé</span></p>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <div class="id-card">
+            <div class="id-card-top">
+              <div>
+                <div class="tag">Carte numérique</div>
+                <div class="code" id="cs-card-code">CL-0198</div>
+              </div>
+              <div class="tag">MicroFi Pro</div>
+            </div>
+            <div class="id-card-body">
+              <div class="ring" id="cs-ring" style="--pct:0.91turn">
+                <div class="ring-inner"><b id="cs-card-pct">91%</b><span>régularité</span></div>
+              </div>
+              <div>
+                <div class="id-card-name" id="cs-card-name">Adjoua Kouamé</div>
+                <div class="id-card-meta"><b id="cs-card-zone">Daoukro Centre</b> — client depuis mars 2025</div>
+              </div>
+            </div>
+            <div class="id-card-foot">
+              <div><span>Mise journalière</span><b id="cs-card-mise">1 000 F</b></div>
+              <div><span>Solde actuel</span><b id="cs-card-solde">27 000 F</b></div>
+              <div><span>Dernier versement</span><b id="cs-card-last">Aujourd'hui</b></div>
+            </div>
+          </div>
+
+          <div class="panel" style="margin-bottom:0;">
+            <div class="panel-head"><h3>Faire un retrait</h3></div>
+            <div class="field" style="margin-bottom:12px;">
+              <label>Montant à retirer (F CFA)</label>
+              <input type="text" id="retrait-montant" placeholder="ex : 5 000">
+            </div>
+            <button class="btn-gold" style="width:100%;" onclick="demanderRetrait()">Confirmer le retrait</button>
+            <div class="inline-alert" id="retrait-confirm"></div>
+          </div>
+        </div>
+
+        <div class="panel" style="margin-bottom:0;">
+          <div class="panel-head">
+            <h3>Mon historique</h3>
+            <div class="period-tabs" id="csspace-period-tabs">
+              <button class="active" onclick="setClientSpacePeriod('semaine', this)">Semaine</button>
+              <button onclick="setClientSpacePeriod('mois', this)">Mois</button>
+              <button onclick="setClientSpacePeriod('annee', this)">Année</button>
+            </div>
+          </div>
+          <div class="history" id="cs-history"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- ===== MODAL : INSCRIPTION D'UN CLIENT ===== -->
+<div class="modal-overlay" id="modal-client">
+  <div class="modal-box">
+    <div id="client-form-wrap">
+      <div class="modal-head">
+        <div>
+          <h3>Inscrire un nouveau client</h3>
+          <p>Ce client sera immédiatement rattaché à une zone et à un agent</p>
+        </div>
+        <button class="modal-close" onclick="closeModal('modal-client')">✕</button>
+      </div>
+
+      <div class="login-error" id="client-form-error">Merci de renseigner tous les champs obligatoires.</div>
+
+      <button class="ocr-btn" id="ocr-btn" onclick="scanID()">
+        <span id="ocr-btn-icon">📷</span>
+        <span id="ocr-btn-text">Scanner une pièce d'identité</span>
+      </button>
+      <div class="ocr-note" id="ocr-note">✓ Champs pré-remplis automatiquement — vérifiez avant de valider</div>
+
+      <div class="field">
+        <label>Nom complet</label>
+        <input type="text" id="cf-nom" placeholder="ex : Kader Sanogo">
+      </div>
+      <div class="field">
+        <label>Téléphone</label>
+        <input type="text" id="cf-tel" placeholder="ex : 07 XX XX XX XX">
+      </div>
+      <div class="form-row-2">
+        <div class="field">
+          <label>Zone</label>
+          <select id="cf-zone">
+            <option value="">Sélectionner</option>
+            <option>Daoukro Centre</option>
+            <option>Zone Marché</option>
+            <option>Zone Gare</option>
+            <option>Zone Résidentielle</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Agent assigné</label>
+          <select id="cf-agent">
+            <option value="">Sélectionner</option>
+            <option>Kouassi Aya</option>
+            <option>Yao Brou</option>
+            <option>Aya Tanoh</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row-2">
+        <div class="field">
+          <label>Mise journalière (F CFA)</label>
+          <input type="text" id="cf-montant" placeholder="ex : 500">
+        </div>
+        <div class="field">
+          <label>Date d'adhésion</label>
+          <input type="date" id="cf-date">
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn-ghost" onclick="closeModal('modal-client')">Annuler</button>
+        <button class="btn-gold" onclick="registerClient()">Inscrire le client</button>
+      </div>
+    </div>
+
+    <div id="client-form-success" style="display:none; text-align:center; padding:6px 0 4px;">
+      <div class="success-check">✓</div>
+      <div class="login-title" style="margin-top:14px;">Client inscrit</div>
+      <div class="login-sub" style="margin-bottom:20px;" id="client-form-success-text">Le client a été ajouté à la base et une carte numérique a été générée automatiquement.</div>
+      <div class="modal-actions" style="margin-top:0;">
+        <button class="btn-ghost" onclick="closeModal('modal-client')">Fermer</button>
+        <button class="btn-gold" onclick="resetClientForm()">Inscrire un autre client</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+let pendingLoginRole = 'admin';
+let pendingRegisterRole = 'agent';
+
+function showRegister(){
+  document.getElementById('login-screen').style.display = 'none';
+  document.getElementById('register-screen').style.display = 'flex';
+  document.getElementById('register-form-wrap').style.display = 'block';
+  document.getElementById('register-success').style.display = 'none';
+}
+
+function showLogin(){
+  document.getElementById('register-screen').style.display = 'none';
+  document.getElementById('login-screen').style.display = 'flex';
+}
+
+function setRegisterRole(role){
+  pendingRegisterRole = role;
+  document.getElementById('rr-admin').classList.toggle('active', role === 'admin');
+  document.getElementById('rr-agent').classList.toggle('active', role === 'agent');
+  document.getElementById('reg-fields-admin').style.display = role === 'admin' ? 'block' : 'none';
+  document.getElementById('reg-fields-agent').style.display = role === 'agent' ? 'block' : 'none';
+  document.getElementById('register-error').classList.remove('visible');
+}
+
+function registerAccount(){
+  const nom = document.getElementById('reg-nom').value.trim();
+  const tel = document.getElementById('reg-tel').value.trim();
+  const pwd = document.getElementById('reg-pwd').value.trim();
+  const pwd2 = document.getElementById('reg-pwd2').value.trim();
+  const zone = document.getElementById('reg-zone').value;
+  const email = document.getElementById('reg-email').value.trim();
+  const err = document.getElementById('register-error');
+
+  if(nom === '' || tel === '' || pwd === '' || pwd2 === ''){
+    err.innerText = 'Merci de renseigner tous les champs obligatoires.';
+    err.classList.add('visible');
+    return;
+  }
+  if(pendingRegisterRole === 'admin' && email === ''){
+    err.innerText = 'L\'email professionnel est obligatoire pour un compte administrateur.';
+    err.classList.add('visible');
+    return;
+  }
+  if(pendingRegisterRole === 'agent' && zone === ''){
+    err.innerText = 'Merci de sélectionner la zone assignée à cet agent.';
+    err.classList.add('visible');
+    return;
+  }
+  if(pwd !== pwd2){
+    err.innerText = 'Les deux mots de passe ne correspondent pas.';
+    err.classList.add('visible');
+    return;
+  }
+
+  err.classList.remove('visible');
+  document.getElementById('register-form-wrap').style.display = 'none';
+  document.getElementById('register-success').style.display = 'block';
+  document.getElementById('register-success-text').innerText = pendingRegisterRole === 'admin'
+    ? 'Votre compte administrateur a été enregistré dans la base. Il doit être activé par un administrateur existant avant votre première connexion.'
+    : 'Votre compte agent a été enregistré pour la zone "' + zone + '". Il doit être validé par un administrateur avant votre première connexion.';
+}
+
+function login(){
+  const id = document.getElementById('input-identifiant').value.trim();
+  const pwd = document.getElementById('input-password').value.trim();
+
+  if(id === '' || pwd === ''){
+    document.getElementById('login-error').innerText = 'Merci de renseigner votre identifiant et votre mot de passe.';
+    document.getElementById('login-error').classList.add('visible');
+    return;
+  }
+
+  // Détection automatique du rôle à partir de l'identifiant — le vrai système Django
+  // fera cette vérification côté serveur, via la base de données, pas selon un choix de l'utilisateur.
+  let detectedRole;
+  if(id.includes('@')){
+    detectedRole = 'admin';
+  } else if(id.replace(/\s/g,'') === '0700000001'){
+    detectedRole = 'agent';
+  } else {
+    detectedRole = 'client';
+  }
+  pendingLoginRole = detectedRole;
+
+  document.getElementById('login-error').classList.remove('visible');
+  document.getElementById('login-screen').style.display = 'none';
+  document.getElementById('app').classList.add('visible');
+  document.getElementById('foot-role').innerText = detectedRole === 'admin' ? 'Administrateur' : (detectedRole === 'agent' ? 'Agent de terrain' : 'Client');
+
+  // Un agent ou un client n'a accès qu'à son propre espace, pas au menu d'administration
+  document.getElementById('role-switch-wrap').style.display = detectedRole === 'admin' ? 'flex' : 'none';
+  setRole(detectedRole);
+}
+
+function logout(){
+  document.getElementById('app').classList.remove('visible');
+  document.getElementById('login-screen').style.display = 'flex';
+  document.getElementById('input-identifiant').value = '';
+  document.getElementById('input-password').value = '';
+}
+
+function showScreen(id, el){
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + id).classList.add('active');
+  if(el){
+    el.parentElement.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    el.classList.add('active');
+  }
+}
+
+function setRole(role){
+  document.getElementById('btn-role-admin').classList.toggle('active', role === 'admin');
+  document.getElementById('btn-role-agent').classList.toggle('active', role === 'agent');
+  document.getElementById('nav-admin').style.display = role === 'admin' ? 'flex' : 'none';
+  document.getElementById('nav-agent').style.display = role === 'agent' ? 'flex' : 'none';
+  document.getElementById('nav-client').style.display = role === 'client' ? 'flex' : 'none';
+  if(role === 'admin'){
+    showScreen('dashboard', document.querySelector('#nav-admin .nav-item'));
+  } else if(role === 'agent'){
+    showScreen('agentview');
+    document.querySelectorAll('#nav-agent .nav-item').forEach(n => n.classList.add('active'));
+  } else {
+    showScreen('clientspace');
+    document.querySelectorAll('#nav-client .nav-item').forEach(n => n.classList.add('active'));
+    refreshClientSpace();
+  }
+}
+
+/* ===== Soldes clients (simulation d'état en mémoire) ===== */
+let clientSoldes = {
+  'CL-0231': 18500,
+  'CL-0198': 27000,
+  'CL-0304': 6000,
+  'CL-0087': 33750,
+  'CL-0155': 9500,
+  'CL-0410': 4000
+};
+let clientMise = {};
+
+function syncCardWithClient(code, mise){
+  const solde = clientSoldes[code] !== undefined ? clientSoldes[code] : 0;
+  document.getElementById('card-solde').innerText = solde.toLocaleString('fr-FR') + ' F';
+  const misePref = clientMise[code] !== undefined ? clientMise[code] : (parseInt((mise || '').replace(/[^0-9]/g,'')) || 0);
+  document.getElementById('card-mise').innerText = misePref.toLocaleString('fr-FR') + ' F';
+  document.getElementById('versement-montant').value = misePref || '';
+  document.getElementById('versement-confirm').classList.remove('visible');
+}
+
+function selectClient(el, name, code, zone, mise, pct){
+  document.querySelectorAll('.client-row').forEach(r => r.classList.remove('selected'));
+  el.classList.add('selected');
+  document.getElementById('card-name').innerText = name;
+  document.getElementById('card-code').innerText = code;
+  document.getElementById('card-zone').innerText = zone;
+  document.getElementById('card-mise').innerText = mise;
+  document.getElementById('card-pct').innerText = pct;
+  document.querySelector('.ring').style.setProperty('--pct', (parseInt(pct)/100) + 'turn');
+  syncCardWithClient(code, mise);
+}
+
+/* ===== Simulation de l'assistant WhatsApp ===== */
+const waResponses = {
+  solde: 'Bonjour Adjoua Kouamé 👋\nVotre solde actuel est de <b>27 000 F CFA</b>.\nDernier versement : aujourd\'hui, 1 000 F.',
+  historique: 'Vos 5 derniers versements :\n20/07 — 1 000 F ✅\n19/07 — 1 000 F ✅\n18/07 — absent ❌\n17/07 — 1 000 F ✅\n16/07 — 1 000 F ✅',
+  aide: 'Voici ce que je peux faire :\n• "solde" → votre solde actuel\n• "historique" → vos 5 derniers versements\n• "agent" → les coordonnées de votre agent'
+};
+const waLabels = {solde:'Solde', historique:'Historique', aide:'Aide'};
+
+function waTimeNow(){
+  const d = new Date();
+  return d.getHours().toString().padStart(2,'0') + ':' + d.getMinutes().toString().padStart(2,'0');
+}
+
+function waSend(key){
+  const body = document.getElementById('wa-body');
+
+  const userRow = document.createElement('div');
+  userRow.className = 'wa-row out';
+  userRow.innerHTML = '<div class="wa-bubble">' + waLabels[key] + '<span class="wa-time">' + waTimeNow() + '</span></div>';
+  body.appendChild(userRow);
+  body.scrollTop = body.scrollHeight;
+
+  const typingRow = document.createElement('div');
+  typingRow.className = 'wa-row in';
+  typingRow.innerHTML = '<div class="wa-typing"><span></span><span></span><span></span></div>';
+  body.appendChild(typingRow);
+  body.scrollTop = body.scrollHeight;
+
+  document.getElementById('wa-status').innerText = 'en train d\'écrire...';
+
+  setTimeout(() => {
+    typingRow.remove();
+    const botRow = document.createElement('div');
+    botRow.className = 'wa-row in';
+    botRow.innerHTML = '<div class="wa-bubble">' + waResponses[key] + '<span class="wa-time">' + waTimeNow() + '</span></div>';
+    body.appendChild(botRow);
+    body.scrollTop = body.scrollHeight;
+    document.getElementById('wa-status').innerText = 'en ligne';
+  }, 1100);
+}
+
+function openCardFromAdmin(){
+  setRole('agent');
+}
+
+function viewClientCard(name, code, zone, mise, pct){
+  setRole('agent');
+  document.getElementById('card-name').innerText = name;
+  document.getElementById('card-code').innerText = code;
+  document.getElementById('card-zone').innerText = zone;
+  document.getElementById('card-mise').innerText = mise;
+  document.getElementById('card-pct').innerText = pct;
+  document.querySelector('.ring').style.setProperty('--pct', (parseInt(pct) / 100) + 'turn');
+  document.querySelectorAll('.client-row').forEach(r => r.classList.remove('selected'));
+  document.querySelectorAll('.client-row .info b').forEach(b => {
+    if(b.innerText === name) b.closest('.client-row').classList.add('selected');
+  });
+  syncCardWithClient(code, mise);
+}
+
+/* ===== Répercute la nouvelle mise journalière dans le tableau admin ===== */
+function updateClientTableMise(code, montant){
+  const rows = document.querySelectorAll('#clients-table-body tr');
+  rows.forEach(row => {
+    const firstCell = row.querySelector('td');
+    if(firstCell && firstCell.innerText.trim() === code){
+      const miseCell = row.children[4];
+      if(miseCell) miseCell.innerText = montant.toLocaleString('fr-FR') + ' F';
+    }
+  });
+}
+
+/* ===== Saisie du versement quotidien par l'agent ===== */
+function enregistrerVersement(){
+  const raw = document.getElementById('versement-montant').value.trim();
+  const montant = parseInt(raw.replace(/[^0-9]/g,''));
+  const box = document.getElementById('versement-confirm');
+  const code = document.getElementById('card-code').innerText;
+  const name = document.getElementById('card-name').innerText;
+
+  if(!montant || montant <= 0){
+    box.className = 'inline-alert error visible';
+    box.innerText = 'Merci de saisir un montant valide avant d\'enregistrer.';
+    return;
+  }
+
+  clientSoldes[code] = (clientSoldes[code] || 0) + montant;
+  document.getElementById('card-solde').innerText = clientSoldes[code].toLocaleString('fr-FR') + ' F';
+  document.getElementById('card-last').innerText = "Aujourd'hui";
+
+  // La mise journalière du client est mise à jour avec le montant réellement saisi par l'agent
+  clientMise[code] = montant;
+  document.getElementById('card-mise').innerText = montant.toLocaleString('fr-FR') + ' F';
+  updateClientTableMise(code, montant);
+
+  clientHistoryData.semaine.unshift({
+    ok:true, d:"Aujourd'hui", s:'Versement enregistré sur le terrain',
+    a: montant.toLocaleString('fr-FR') + ' F'
+  });
+  const semaineTab = document.querySelector('#agentcard-period-tabs button');
+  if(semaineTab) setClientPeriod('semaine', semaineTab);
+
+  box.className = 'inline-alert success visible';
+  box.innerText = '✓ Versement de ' + montant.toLocaleString('fr-FR') + ' F enregistré pour ' + name + '. Sa mise journalière a été mise à jour à ' + montant.toLocaleString('fr-FR') + ' F. Ce montant sera comparé à la remise au bureau en fin de journée.';
+}
+
+/* ===== Modales génériques ===== */
+function openModal(id){
+  document.getElementById(id).classList.add('visible');
+}
+function closeModal(id){
+  document.getElementById(id).classList.remove('visible');
+  if(id === 'modal-client') resetClientForm();
+}
+
+/* ===== Ouverture du formulaire client depuis le côté agent ===== */
+function openClientFormAgent(){
+  resetClientForm();
+  openModal('modal-client');
+  const agentSelect = document.getElementById('cf-agent');
+  agentSelect.value = 'Kouassi Aya';
+  agentSelect.disabled = true;
+  document.getElementById('cf-zone').value = 'Zone Marché';
+  document.querySelector('#modal-client .modal-head p').innerText = 'Ce client sera automatiquement rattaché à vous et à votre zone';
+}
+
+/* ===== Un agent consulte son propre historique ===== */
+function openMyHistory(){
+  openAgentHistory('Kouassi Aya', 'Zone Marché');
+}
+
+/* ===== Inscription d'un client ===== */
+function registerClient(){
+  const nom = document.getElementById('cf-nom').value.trim();
+  const tel = document.getElementById('cf-tel').value.trim();
+  const zone = document.getElementById('cf-zone').value;
+  const agent = document.getElementById('cf-agent').value;
+  const montant = document.getElementById('cf-montant').value.trim();
+  const err = document.getElementById('client-form-error');
+
+  if(nom === '' || tel === '' || zone === '' || agent === '' || montant === ''){
+    err.innerText = 'Merci de renseigner tous les champs obligatoires.';
+    err.classList.add('visible');
+    return;
+  }
+
+  err.classList.remove('visible');
+
+  // Génération du code client et des identifiants d'accès à l'espace clientèle
+  const code = 'CL-0' + Math.floor(400 + Math.random() * 599);
+  const tempPwd = Math.floor(100000 + Math.random() * 899999);
+  clientSoldes[code] = 0;
+
+  // Ajout de la ligne dans le tableau des clients
+  const tbody = document.getElementById('clients-table-body');
+  const tr = document.createElement('tr');
+  tr.innerHTML =
+    '<td class="mono">' + code + '</td>' +
+    '<td>' + nom + '</td>' +
+    '<td>' + zone + '</td>' +
+    '<td>' + agent + '</td>' +
+    '<td class="mono">' + montant + ' F</td>' +
+    '<td class="mono">0 F</td>' +
+    '<td><span class="badge pending"><span class="dot"></span>Nouveau</span></td>' +
+    '<td><button class="row-btn" onclick="viewClientCard(\'' + nom.replace(/'/g,"\\'") + '\',\'' + code + '\',\'' + zone + '\',\'' + montant + ' F\',\'0%\')">Voir la carte</button></td>' +
+    '<td><button class="row-btn" onclick="viewClientCard(\'' + nom.replace(/'/g,"\\'") + '\',\'' + code + '\',\'' + zone + '\',\'' + montant + ' F\',\'0%\')">Historique</button></td>';
+  tbody.prepend(tr);
+
+  document.getElementById('client-form-wrap').style.display = 'none';
+  document.getElementById('client-form-success').style.display = 'block';
+  document.getElementById('client-form-success-text').innerHTML =
+    nom + ' a été ajouté(e) à la zone "' + zone + '", rattaché(e) à ' + agent + ' avec une mise journalière de ' + montant + ' F.<br><br>' +
+    '<b>Accès espace clientèle généré :</b><br>Identifiant (téléphone) : ' + tel + '<br>Mot de passe temporaire : ' + tempPwd + '<br><br>Le client pourra consulter son solde et faire des retraits dès sa première connexion.';
+}
+
+/* ===== Espace clientèle ===== */
+function refreshClientSpace(){
+  const code = 'CL-0198';
+  const solde = clientSoldes[code] !== undefined ? clientSoldes[code] : 27000;
+  document.getElementById('cs-card-solde').innerText = solde.toLocaleString('fr-FR') + ' F';
+  document.getElementById('retrait-confirm').classList.remove('visible');
+  const semaineTab = document.querySelector('#csspace-period-tabs button');
+  if(semaineTab) setClientSpacePeriod('semaine', semaineTab);
+}
+
+function setClientSpacePeriod(period, el){
+  el.parentElement.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  const rows = clientHistoryData[period];
+  document.getElementById('cs-history').innerHTML = rows.map(r => `
+    <div class="h-row">
+      <div class="h-check ${r.ok ? 'ok' : 'miss'}">${r.ok ? '✓' : '✕'}</div>
+      <div class="d">${r.d} <span>${r.s}</span></div>
+      <div class="amt" style="${String(r.a).startsWith('-') ? 'color:var(--red)' : ''}">${r.a}</div>
+    </div>`).join('');
+}
+
+/* ===== Suivi des retraits du jour (visible admin + agent) ===== */
+let retraitsDuJour = [];
+const clientMeta = {
+  'CL-0198': {nom:'Adjoua Kouamé', agent:'Aya Tanoh', zone:'Daoukro Centre'}
+};
+
+function heureNow(){
+  const d = new Date();
+  return d.getHours().toString().padStart(2,'0') + ':' + d.getMinutes().toString().padStart(2,'0');
+}
+
+function renderRetraits(){
+  const adminList = document.getElementById('retraits-admin-list');
+  const agentList = document.getElementById('retraits-agent-list');
+  if(retraitsDuJour.length === 0){
+    if(adminList) adminList.innerHTML = '<tr><td colspan="5" style="color:var(--text-dimmer); text-align:center; padding:20px 0;">Aucun retrait enregistré pour le moment</td></tr>';
+    if(agentList) agentList.innerHTML = '<div style="color:var(--text-dimmer); text-align:center; padding:16px 0; font-size:12.5px;">Aucun retrait enregistré pour le moment</div>';
+    return;
+  }
+  if(adminList){
+    adminList.innerHTML = retraitsDuJour.map(r => `
+      <tr><td>${r.nom}</td><td>${r.agent}</td><td>${r.zone}</td><td class="mono" style="color:var(--red)">-${r.montant.toLocaleString('fr-FR')} F</td><td class="mono">${r.heure}</td></tr>`).join('');
+  }
+  if(agentList){
+    agentList.innerHTML = retraitsDuJour.map(r => `
+      <div class="h-row">
+        <div class="h-check miss">↓</div>
+        <div class="d">${r.nom} <span>Retrait effectué — ${r.heure}</span></div>
+        <div class="amt" style="color:var(--red)">-${r.montant.toLocaleString('fr-FR')} F</div>
+      </div>`).join('');
+  }
+}
+
+function demanderRetrait(){
+  const raw = document.getElementById('retrait-montant').value.trim();
+  const montant = parseInt(raw.replace(/[^0-9]/g,''));
+  const box = document.getElementById('retrait-confirm');
+  const code = 'CL-0198';
+  const solde = clientSoldes[code] || 0;
+
+  if(!montant || montant <= 0){
+    box.className = 'inline-alert error visible';
+    box.innerText = 'Merci de saisir un montant valide.';
+    return;
+  }
+  if(montant > solde){
+    box.className = 'inline-alert error visible';
+    box.innerText = 'Solde insuffisant. Votre solde actuel est de ' + solde.toLocaleString('fr-FR') + ' F.';
+    return;
+  }
+
+  clientSoldes[code] = solde - montant;
+  document.getElementById('cs-card-solde').innerText = clientSoldes[code].toLocaleString('fr-FR') + ' F';
+  document.getElementById('retrait-montant').value = '';
+
+  clientHistoryData.semaine.unshift({
+    ok:true, d:"Aujourd'hui", s:'Retrait effectué', a: '-' + montant.toLocaleString('fr-FR') + ' F'
+  });
+  const semaineTab = document.querySelector('#csspace-period-tabs button');
+  if(semaineTab) setClientSpacePeriod('semaine', semaineTab);
+
+  box.className = 'inline-alert success visible';
+  box.innerText = '✓ Retrait de ' + montant.toLocaleString('fr-FR') + ' F effectué. Nouveau solde : ' + clientSoldes[code].toLocaleString('fr-FR') + ' F.';
+
+  const meta = clientMeta[code] || {nom: document.getElementById('cs-name').innerText, agent:'—', zone:'—'};
+  retraitsDuJour.unshift({nom: meta.nom, agent: meta.agent, zone: meta.zone, montant: montant, heure: heureNow()});
+  renderRetraits();
+}
+
+/* ===== Simulation OCR : scan d'une pièce d'identité ===== */
+function scanID(){
+  const btn = document.getElementById('ocr-btn');
+  const icon = document.getElementById('ocr-btn-icon');
+  const text = document.getElementById('ocr-btn-text');
+
+  btn.disabled = true;
+  icon.innerHTML = '<span class="spin"></span>';
+  text.innerText = 'Analyse du document en cours...';
+  document.getElementById('ocr-note').classList.remove('visible');
+
+  setTimeout(() => {
+    document.getElementById('cf-nom').value = 'Kader Sanogo';
+    document.getElementById('cf-tel').value = '07 12 34 56 78';
+    icon.innerText = '✓';
+    text.innerText = 'Document scanné';
+    document.getElementById('ocr-note').classList.add('visible');
+    setTimeout(() => {
+      btn.disabled = false;
+      icon.innerText = '📷';
+      text.innerText = 'Scanner une pièce d\'identité';
+    }, 2200);
+  }, 1400);
+}
+
+function resetClientForm(){
+  document.getElementById('cf-nom').value = '';
+  document.getElementById('cf-tel').value = '';
+  document.getElementById('cf-zone').value = '';
+  document.getElementById('cf-agent').value = '';
+  document.getElementById('cf-agent').disabled = false;
+  document.getElementById('cf-montant').value = '';
+  document.getElementById('cf-date').value = '';
+  document.getElementById('client-form-error').classList.remove('visible');
+  document.getElementById('ocr-note').classList.remove('visible');
+  document.getElementById('client-form-success').style.display = 'none';
+  document.getElementById('client-form-wrap').style.display = 'block';
+  document.querySelector('#modal-client .modal-head p').innerText = 'Ce client sera immédiatement rattaché à une zone et à un agent';
+}
+
+/* ===== Historique client — filtre par période ===== */
+const clientHistoryData = {
+  semaine: [
+    {ok:true, d:'20 juillet', s:'Versement enregistré', a:'500 F'},
+    {ok:true, d:'19 juillet', s:'Versement enregistré', a:'500 F'},
+    {ok:false, d:'18 juillet', s:'Client absent', a:'—'},
+    {ok:true, d:'17 juillet', s:'Versement enregistré', a:'500 F'},
+  ],
+  mois: [
+    {ok:true, d:'Semaine du 14 juil.', s:'5 versements sur 6 jours', a:'2 500 F'},
+    {ok:true, d:'Semaine du 7 juil.', s:'6 versements sur 6 jours', a:'3 000 F'},
+    {ok:false, d:'Semaine du 30 juin', s:'3 versements sur 6 jours', a:'1 500 F'},
+    {ok:true, d:'Semaine du 23 juin', s:'6 versements sur 6 jours', a:'3 000 F'},
+  ],
+  annee: [
+    {ok:true, d:'Juillet 2026', s:'24 versements sur 26 jours', a:'12 000 F'},
+    {ok:true, d:'Juin 2026', s:'25 versements sur 26 jours', a:'12 500 F'},
+    {ok:false, d:'Mai 2026', s:'18 versements sur 26 jours', a:'9 000 F'},
+    {ok:true, d:'Avril 2026', s:'26 versements sur 26 jours', a:'13 000 F'},
+  ]
+};
+
+function setClientPeriod(period, el){
+  el.parentElement.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  const rows = clientHistoryData[period];
+  document.getElementById('client-history').innerHTML = rows.map(r => `
+    <div class="h-row">
+      <div class="h-check ${r.ok ? 'ok' : 'miss'}">${r.ok ? '✓' : '✕'}</div>
+      <div class="d">${r.d} <span>${r.s}</span></div>
+      <div class="amt">${r.a}</div>
+    </div>`).join('');
+}
+
+/* ===== Historique agent — modale avec filtre par période ===== */
+const agentHistoryData = {
+  semaine: {
+    collecte: '207 500 F', clients: '61', ecarts: '2',
+    bars: [58,71,64,80,69,45,92], barLabels: ['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'],
+    rows: [
+      ['20 juil.','34 500 F','30 000 F', false],
+      ['19 juil.','29 000 F','29 000 F', true],
+      ['18 juil.','31 200 F','31 200 F', true],
+    ]
+  },
+  mois: {
+    collecte: '890 000 F', clients: '86', ecarts: '5',
+    bars: [70,64,80,58,75,62,88], barLabels: ['S1','S2','S3','S4','S5','S6','S7'],
+    rows: [
+      ['Semaine du 14 juil.','214 000 F','206 000 F', false],
+      ['Semaine du 7 juil.','198 500 F','198 500 F', true],
+      ['Semaine du 30 juin','205 000 F','199 000 F', false],
+    ]
+  },
+  annee: {
+    collecte: '9 640 000 F', clients: '86', ecarts: '14',
+    bars: [60,68,74,71,80,66,90], barLabels: ['Jan','Fév','Mar','Avr','Mai','Juin','Juil'],
+    rows: [
+      ['Juillet 2026','890 000 F','872 000 F', false],
+      ['Juin 2026','845 000 F','845 000 F', true],
+      ['Mai 2026','812 000 F','798 000 F', false],
+    ]
+  }
+};
+
+function openAgentHistory(name, zone){
+  document.getElementById('ah-name').innerText = name;
+  document.getElementById('ah-zone').innerText = zone;
+  document.getElementById('agent-history-modal').classList.add('visible');
+  const modal = document.getElementById('agent-history-modal');
+  modal.querySelectorAll('.period-tabs button').forEach((b,i) => b.classList.toggle('active', i === 0));
+  renderAgentPeriod('semaine');
+}
+
+function closeAgentHistory(){
+  document.getElementById('agent-history-modal').classList.remove('visible');
+}
+
+function setAgentPeriod(period, el){
+  el.parentElement.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  renderAgentPeriod(period);
+}
+
+function renderAgentPeriod(period){
+  const d = agentHistoryData[period];
+  document.getElementById('ah-collecte').innerText = d.collecte;
+  document.getElementById('ah-clients').innerText = d.clients;
+  document.getElementById('ah-ecarts').innerText = d.ecarts;
+  document.getElementById('ah-bars').innerHTML = d.bars.map((h,i) => `
+    <div class="bar-col"><div class="bar" style="height:${h}%"></div><span>${d.barLabels[i]}</span></div>`).join('');
+  document.getElementById('ah-table').innerHTML = d.rows.map(r => `
+    <tr><td>${r[0]}</td><td class="mono">${r[1]}</td><td class="mono">${r[2]}</td>
+    <td>${r[3] ? '<span class="badge ok"><span class="dot"></span>Conforme</span>' : '<span class="badge warn"><span class="dot"></span>Écart</span>'}</td></tr>`).join('');
+}
+</script>
+</body>
+</html>
